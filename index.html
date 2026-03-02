@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My Work Hub</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#121b2f;
+      --muted:#94a3b8;
+      --text:#e5e7eb;
+      --line:rgba(148,163,184,.18);
+      --accent:#60a5fa;
+      --danger:#fb7185;
+      --ok:#34d399;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      background: radial-gradient(1200px 700px at 10% 0%, rgba(96,165,250,.22), transparent 60%),
+                  radial-gradient(900px 600px at 90% 10%, rgba(52,211,153,.16), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+    }
+    a{color:inherit; text-decoration:none}
+    .wrap{max-width:1200px; margin:0 auto; padding:28px 18px 60px}
+    header{
+      display:flex; gap:14px; align-items:flex-start; justify-content:space-between;
+      margin-bottom:18px;
+    }
+    h1{margin:0; font-size:22px; letter-spacing:.2px}
+    .sub{margin:6px 0 0; color:var(--muted); font-size:13px; line-height:1.4}
+    .toolbar{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:flex-end;
+    }
+    .search{
+      width: 280px; border-radius: 999px;
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      background: rgba(255,255,255,.02);
+      color: var(--text);
+      outline:none;
+    }
+    .btn{
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor:pointer;
+      transition: transform .04s ease, background .12s ease, border-color .12s ease;
+      user-select:none;
+      white-space:nowrap;
+    }
+    .btn:hover{background: rgba(255,255,255,.06); border-color: rgba(96,165,250,.35)}
+    .btn:active{transform: translateY(1px)}
+    .btn.primary{border-color: rgba(96,165,250,.45); background: rgba(96,165,250,.10)}
+    .btn.danger{border-color: rgba(251,113,133,.55); background: rgba(251,113,133,.12)}
+    .btn.ok{border-color: rgba(52,211,153,.55); background: rgba(52,211,153,.10)}
+    .btn.ghost{background: transparent}
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .card{
+      grid-column: span 6;
+      background: rgba(18,27,47,.9);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      min-height: 120px;
+    }
+    @media (max-width: 980px){
+      header{flex-direction:column; align-items:stretch}
+      .toolbar{justify-content:flex-start}
+      .search{width:100%}
+      .card{grid-column: span 12}
+    }
+    .cardHead{
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      margin-bottom:10px;
+    }
+    .cardTitle{
+      display:flex; align-items:center; gap:10px;
+      font-weight: 700;
+      min-width:0;
+    }
+    .badge{
+      font-size: 11px;
+      color: var(--muted);
+      padding: 3px 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255,255,255,.02);
+      flex:0 0 auto;
+    }
+    .cardActions{display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end}
+    .links{display:flex; flex-direction:column; gap:8px; margin-top:8px}
+    .linkRow{
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      padding: 10px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(148,163,184,.12);
+      background: rgba(255,255,255,.02);
+    }
+    .linkRow:hover{border-color: rgba(96,165,250,.35); background: rgba(255,255,255,.03)}
+    .linkLeft{display:flex; flex-direction:column; gap:3px; min-width:0}
+    .linkName{
+      font-size: 14px; font-weight: 650;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .linkMeta{
+      display:flex; gap:8px; align-items:center; color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .dot{width:6px; height:6px; border-radius:50%; background: rgba(96,165,250,.8)}
+    .linkActions{display:flex; gap:6px; flex: 0 0 auto; align-items:center}
+    .iconBtn{
+      border:1px solid rgba(148,163,184,.18);
+      background: rgba(255,255,255,.02);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 12px;
+      cursor:pointer;
+      line-height:1;
+    }
+    .iconBtn:hover{border-color: rgba(96,165,250,.35)}
+    .iconBtn.danger:hover{border-color: rgba(251,113,133,.55)}
+    .iconBtn.small{padding:6px 8px; border-radius:10px; font-size:12px}
+    .empty{
+      color: var(--muted);
+      font-size: 13px;
+      padding: 10px 4px 2px;
+    }
+    dialog{
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(10,16,30,.98);
+      color: var(--text);
+      box-shadow: var(--shadow);
+      width: min(640px, 96vw);
+    }
+    dialog::backdrop{background: rgba(0,0,0,.6)}
+    .modalHead{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px}
+    .modalTitle{font-weight:800}
+    .formGrid{display:grid; grid-template-columns: 1fr 1fr; gap:10px}
+    .formGrid .full{grid-column: 1 / -1}
+    label{display:flex; flex-direction:column; gap:6px; font-size:12px; color:var(--muted)}
+    input[type="text"], input[type="url"], textarea{
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 10px;
+      outline: none;
+    }
+    textarea{min-height:90px; resize:vertical}
+    .modalFoot{display:flex; gap:10px; justify-content:flex-end; margin-top:14px; flex-wrap:wrap}
+    .hint{font-size:12px; color: var(--muted); margin-top:8px; line-height:1.35}
+    .footer{
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 12px;
+      display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;
+      opacity:.9;
+    }
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 11px;
+      border: 1px solid var(--line);
+      padding: 2px 6px;
+      border-radius: 8px;
+      background: rgba(255,255,255,.03);
+      color: rgba(229,231,235,.9);
+    }
+    .panelGrid{
+      display:grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .panel{grid-column: span 4}
+    @media (max-width: 980px){ .panel{grid-column: span 12} }
+    .panel textarea{width:100%}
+    .checklist{display:flex; flex-direction:column; gap:8px; margin-top:10px}
+    .checkItem{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px; border:1px solid rgba(148,163,184,.12); border-radius:12px; background: rgba(255,255,255,.02)}
+    .checkLeft{display:flex; align-items:center; gap:10px; min-width:0}
+    .checkLeft input{transform: scale(1.1)}
+    .checkText{white-space: nowrap; overflow: hidden; text-overflow: ellipsis}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>My Work Hub</h1>
+        <p class="sub">
+          Links + quick utilities. Everything saves locally in your browser.
+          Shortcuts: <span class="kbd">/</span> search • <span class="kbd">n</span> new link • <span class="kbd">s</span> new section
+        </p>
+      </div>
+      <div class="toolbar">
+        <input id="search" class="search" type="text" placeholder="Search links ( / )" />
+        <button class="btn primary" id="addLinkBtn">＋ Add link</button>
+        <button class="btn" id="addSectionBtn">＋ Add section</button>
+        <button class="btn" id="exportBtn">Export</button>
+        <button class="btn" id="importBtn">Import</button>
+        <button class="btn danger" id="resetBtn" title="Reset to defaults">Reset</button>
+      </div>
+    </header>
+
+    <!-- Utility panels -->
+    <div class="panelGrid">
+      <section class="card panel">
+        <div class="cardHead">
+          <div class="cardTitle">Clipboard</div>
+          <div class="cardActions">
+            <button class="btn" id="copyClipboardBtn">Copy</button>
+            <button class="btn" id="clearClipboardBtn">Clear</button>
+          </div>
+        </div>
+        <textarea id="clipboardArea" placeholder="Paste anything here (IDs, URLs, snippets). Auto-saves."></textarea>
+        <div class="hint">Tip: Use this as your “always available” scratchpad for copy/paste.</div>
+      </section>
+
+      <section class="card panel">
+        <div class="cardHead">
+          <div class="cardTitle">Quick Notes</div>
+          <div class="cardActions">
+            <button class="btn" id="copyNotesBtn">Copy</button>
+            <button class="btn" id="clearNotesBtn">Clear</button>
+          </div>
+        </div>
+        <textarea id="notesArea" placeholder="Meeting notes, action items, reminders. Auto-saves."></textarea>
+      </section>
+
+      <section class="card panel">
+        <div class="cardHead">
+          <div class="cardTitle">Today Checklist</div>
+          <div class="cardActions">
+            <button class="btn" id="addTodoBtn">＋ Add</button>
+            <button class="btn" id="resetTodoBtn">Reset</button>
+          </div>
+        </div>
+        <div id="todoList" class="checklist"></div>
+        <div class="hint">Simple checklist saved locally. (Not date-rotated — but you can reset anytime.)</div>
+      </section>
+    </div>
+
+    <!-- Sections -->
+    <div id="grid" class="grid"></div>
+
+    <div class="footer">
+      <div>Make this your home page / start page for work. Tip: keep it private if it contains internal URLs.</div>
+      <div id="status"></div>
+    </div>
+  </div>
+
+  <!-- Link Modal -->
+  <dialog id="linkModal">
+    <form method="dialog" id="linkForm">
+      <div class="modalHead">
+        <div class="modalTitle" id="linkModalTitle">Add link</div>
+        <button class="iconBtn" value="cancel" aria-label="Close">✕</button>
+      </div>
+
+      <div class="formGrid">
+        <label class="full">
+          Name
+          <input id="l_name" type="text" placeholder="e.g., Agentforce - Prompt Library" required />
+        </label>
+
+        <label>
+          Section
+          <select id="l_section"></select>
+        </label>
+
+        <label>
+          Tag (optional)
+          <input id="l_tag" type="text" placeholder="Prod / UAT / Doc / Board / Login..." />
+        </label>
+
+        <label class="full">
+          URL
+          <input id="l_url" type="url" placeholder="https://..." required />
+        </label>
+
+        <label class="full">
+          Notes (optional)
+          <textarea id="l_notes" placeholder="Short hint like: owner, purpose, login steps..."></textarea>
+        </label>
+      </div>
+
+      <div class="modalFoot">
+        <button class="btn" value="cancel">Cancel</button>
+        <button class="btn ok" id="linkSaveBtn" value="default">Save</button>
+      </div>
+      <input type="hidden" id="l_id" />
+    </form>
+  </dialog>
+
+  <!-- Section Modal -->
+  <dialog id="sectionModal">
+    <form method="dialog" id="sectionForm">
+      <div class="modalHead">
+        <div class="modalTitle" id="sectionModalTitle">Add section</div>
+        <button class="iconBtn" value="cancel" aria-label="Close">✕</button>
+      </div>
+
+      <div class="formGrid">
+        <label class="full">
+          Section name
+          <input id="s_name" type="text" placeholder="e.g., SkyTech" required />
+        </label>
+        <label class="full">
+          Section ID (auto)
+          <input id="s_id" type="text" placeholder="auto-generated" disabled />
+        </label>
+      </div>
+
+      <div class="hint">
+        Reorder sections with ↑ ↓ on each section card. Deleting a section can optionally delete its links.
+      </div>
+
+      <div class="modalFoot">
+        <button class="btn" value="cancel">Cancel</button>
+        <button class="btn ok" id="sectionSaveBtn" value="default">Save</button>
+      </div>
+      <input type="hidden" id="s_editing_id" />
+    </form>
+  </dialog>
+
+  <!-- Import Modal -->
+  <dialog id="importModal">
+    <form method="dialog" id="importForm">
+      <div class="modalHead">
+        <div class="modalTitle">Import JSON</div>
+        <button class="iconBtn" value="cancel" aria-label="Close">✕</button>
+      </div>
+      <label class="full" style="width:100%">
+        Paste JSON
+        <textarea id="importText" placeholder='{"sections":[...], "links":[...], "clipboard":"...", "notes":"...", "todos":[...]}'></textarea>
+      </label>
+      <div class="hint">Import replaces your current data. Export first if you want a backup.</div>
+      <div class="modalFoot">
+        <button class="btn" value="cancel">Cancel</button>
+        <button class="btn primary" id="doImportBtn" value="default">Import</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Todo Modal (simple prompt) -->
+  <script>
+    const STORAGE_KEY = "my_work_hub_v2";
+
+    function uid(){ return Math.random().toString(16).slice(2) + Date.now().toString(16); }
+    function slugify(s){
+      return String(s).trim().toLowerCase()
+        .replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"")
+        .slice(0,40) || ("section-" + uid().slice(0,6));
+    }
+    function escapeHtml(str){
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    const defaultData = () => ({
+      sections: [
+        { id: "projects", name: "Projects" },
+        { id: "jira", name: "Jira" },
+        { id: "teams", name: "Teams" },
+        { id: "sharepoint", name: "SharePoint" },
+        { id: "salesforce", name: "Salesforce" },
+        { id: "docs", name: "Docs" },
+        { id: "tools", name: "Tools" },
+      ],
+      links: [
+        { id: uid(), sectionId: "salesforce", name: "Salesforce Login", url: "https://login.salesforce.com/", tag: "Login", notes: "" },
+        { id: uid(), sectionId: "teams", name: "Microsoft Teams", url: "https://teams.microsoft.com/", tag: "", notes: "" },
+        { id: uid(), sectionId: "jira", name: "Jira Home", url: "https://your-company.atlassian.net/jira", tag: "", notes: "Replace with your Jira URL" },
+        { id: uid(), sectionId: "sharepoint", name: "SharePoint Home", url: "https://yourtenant.sharepoint.com/", tag: "", notes: "Replace with your tenant URL" },
+      ],
+      clipboard: "",
+      notes: "",
+      todos: [
+        { id: uid(), text: "Check emails + calendar", done: false },
+        { id: uid(), text: "Review Jira updates", done: false },
+        { id: uid(), text: "Update project notes", done: false },
+      ]
+    });
+
+    function loadData(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(!raw) return defaultData();
+        const parsed = JSON.parse(raw);
+        if(!parsed.sections || !parsed.links) return defaultData();
+        parsed.clipboard ??= "";
+        parsed.notes ??= "";
+        parsed.todos ??= [];
+        return parsed;
+      }catch{ return defaultData(); }
+    }
+
+    function saveData(){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      setStatus("Saved ✓");
+    }
+
+    function setStatus(msg){
+      const el = document.getElementById("status");
+      el.textContent = msg;
+      clearTimeout(setStatus._t);
+      setStatus._t = setTimeout(() => el.textContent = "", 1200);
+    }
+
+    let data = loadData();
+
+    // Elements
+    const grid = document.getElementById("grid");
+    const search = document.getElementById("search");
+
+    // Utility panels
+    const clipboardArea = document.getElementById("clipboardArea");
+    const notesArea = document.getElementById("notesArea");
+    const todoList = document.getElementById("todoList");
+
+    // Link modal
+    const linkModal = document.getElementById("linkModal");
+    const linkModalTitle = document.getElementById("linkModalTitle");
+    const linkForm = document.getElementById("linkForm");
+    const l_id = document.getElementById("l_id");
+    const l_name = document.getElementById("l_name");
+    const l_section = document.getElementById("l_section");
+    const l_tag = document.getElementById("l_tag");
+    const l_url = document.getElementById("l_url");
+    const l_notes = document.getElementById("l_notes");
+
+    // Section modal
+    const sectionModal = document.getElementById("sectionModal");
+    const sectionModalTitle = document.getElementById("sectionModalTitle");
+    const sectionForm = document.getElementById("sectionForm");
+    const s_name = document.getElementById("s_name");
+    const s_id = document.getElementById("s_id");
+    const s_editing_id = document.getElementById("s_editing_id");
+
+    // Import modal
+    const importModal = document.getElementById("importModal");
+    const importText = document.getElementById("importText");
+
+    function renderSectionOptions(){
+      l_section.innerHTML = data.sections
+        .map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`)
+        .join("");
+    }
+
+    function matches(link,q){
+      if(!q) return true;
+      const hay = (link.name + " " + link.url + " " + (link.tag||"") + " " + (link.notes||"")).toLowerCase();
+      return hay.includes(q);
+    }
+
+    function sectionLinks(sectionId,q){
+      // Keep user ordering as stored in array, but filter by query
+      return data.links.filter(l => l.sectionId === sectionId).filter(l => matches(l,q));
+    }
+
+    function renderTodos(){
+      todoList.innerHTML = "";
+      if(!data.todos.length){
+        todoList.innerHTML = `<div class="empty">No items. Add one!</div>`;
+        return;
+      }
+      data.todos.forEach(t => {
+        const row = document.createElement("div");
+        row.className = "checkItem";
+        row.innerHTML = `
+          <div class="checkLeft">
+            <input type="checkbox" ${t.done ? "checked":""} data-act="todoToggle" data-id="${escapeHtml(t.id)}"/>
+            <div class="checkText" title="${escapeHtml(t.text)}">${escapeHtml(t.text)}</div>
+          </div>
+          <div class="linkActions">
+            <button class="iconBtn small" data-act="todoEdit" data-id="${escapeHtml(t.id)}" title="Edit">✎</button>
+            <button class="iconBtn small danger" data-act="todoDel" data-id="${escapeHtml(t.id)}" title="Delete">🗑</button>
+          </div>
+        `;
+        todoList.appendChild(row);
+      });
+    }
+
+    function render(){
+      renderSectionOptions();
+
+      const q = search.value.trim().toLowerCase();
+      grid.innerHTML = data.sections.map((section, idx) => {
+        const links = sectionLinks(section.id, q);
+        const total = data.links.filter(l => l.sectionId === section.id).length;
+
+        const linksHtml = links.length ? `
+          <div class="links">
+            ${links.map((link, linkIdx) => `
+              <div class="linkRow">
+                <a class="linkLeft" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">
+                  <div class="linkName" title="${escapeHtml(link.name)}">${escapeHtml(link.name)}</div>
+                  <div class="linkMeta" title="${escapeHtml(link.url)}">
+                    <span class="dot"></span>
+                    <span>${escapeHtml(link.tag || "Link")}</span>
+                    <span>•</span>
+                    <span style="overflow:hidden;text-overflow:ellipsis">${escapeHtml(link.url)}</span>
+                  </div>
+                </a>
+                <div class="linkActions">
+                  <button class="iconBtn small" data-act="linkUp" data-id="${escapeHtml(link.id)}" title="Move up">↑</button>
+                  <button class="iconBtn small" data-act="linkDown" data-id="${escapeHtml(link.id)}" title="Move down">↓</button>
+                  <button class="iconBtn" data-act="editLink" data-id="${escapeHtml(link.id)}" title="Edit">✎</button>
+                  <button class="iconBtn danger" data-act="delLink" data-id="${escapeHtml(link.id)}" title="Delete">🗑</button>
+                </div>
+              </div>
+            `).join("")}
+          </div>` : `<div class="empty">${q ? "No matches in this section." : "No links yet. Add one!"}</div>`;
+
+        return `
+          <section class="card" data-section="${escapeHtml(section.id)}">
+            <div class="cardHead">
+              <div class="cardTitle" title="${escapeHtml(section.id)}">
+                <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(section.name)}</span>
+                <span class="badge">${links.length}${q ? ` / ${total}` : ""}</span>
+              </div>
+              <div class="cardActions">
+                <button class="btn" data-act="addLink" data-section="${escapeHtml(section.id)}">Add</button>
+                <button class="btn" data-act="openAll" data-section="${escapeHtml(section.id)}">Open all</button>
+                <button class="btn" data-act="editSection" data-section="${escapeHtml(section.id)}">Edit</button>
+                <button class="btn danger" data-act="delSection" data-section="${escapeHtml(section.id)}">Delete</button>
+                <button class="iconBtn small" data-act="secUp" data-section="${escapeHtml(section.id)}" ${idx===0?"disabled":""} title="Move section up">↑</button>
+                <button class="iconBtn small" data-act="secDown" data-section="${escapeHtml(section.id)}" ${idx===data.sections.length-1?"disabled":""} title="Move section down">↓</button>
+              </div>
+            </div>
+            ${linksHtml}
+          </section>
+        `;
+      }).join("");
+
+      // panels
+      clipboardArea.value = data.clipboard || "";
+      notesArea.value = data.notes || "";
+      renderTodos();
+    }
+
+    // ---------- Link ops ----------
+    function openAddLink(sectionId){
+      linkModalTitle.textContent = "Add link";
+      l_id.value = "";
+      l_name.value = "";
+      l_section.value = sectionId || data.sections[0]?.id || "";
+      l_tag.value = "";
+      l_url.value = "";
+      l_notes.value = "";
+      linkModal.showModal();
+      setTimeout(() => l_name.focus(), 30);
+    }
+
+    function openEditLink(id){
+      const link = data.links.find(l => l.id === id);
+      if(!link) return;
+      linkModalTitle.textContent = "Edit link";
+      l_id.value = link.id;
+      l_name.value = link.name || "";
+      l_section.value = link.sectionId || data.sections[0]?.id || "";
+      l_tag.value = link.tag || "";
+      l_url.value = link.url || "";
+      l_notes.value = link.notes || "";
+      linkModal.showModal();
+      setTimeout(() => l_name.focus(), 30);
+    }
+
+    function delLink(id){
+      const link = data.links.find(l => l.id === id);
+      if(!link) return;
+      if(!confirm(`Delete "${link.name}"?`)) return;
+      data.links = data.links.filter(l => l.id !== id);
+      saveData(); render();
+    }
+
+    function moveLink(id, dir){
+      const link = data.links.find(l => l.id === id);
+      if(!link) return;
+      // reorder within its section only (stable across sections)
+      const idxs = data.links
+        .map((l,i)=>({l,i}))
+        .filter(x => x.l.sectionId === link.sectionId)
+        .map(x=>x.i);
+
+      const currentIndexInIdxs = idxs.indexOf(data.links.findIndex(l => l.id === id));
+      const targetIndexInIdxs = currentIndexInIdxs + dir;
+      if(targetIndexInIdxs < 0 || targetIndexInIdxs >= idxs.length) return;
+
+      const a = idxs[currentIndexInIdxs];
+      const b = idxs[targetIndexInIdxs];
+      const temp = data.links[a];
+      data.links[a] = data.links[b];
+      data.links[b] = temp;
+
+      saveData(); render();
+    }
+
+    function openAll(sectionId){
+      const q = search.value.trim().toLowerCase();
+      const links = sectionLinks(sectionId, q);
+      if(!links.length) return;
+      if(!confirm(`Open ${links.length} link(s) in new tabs?`)) return;
+      links.forEach(l => window.open(l.url, "_blank", "noopener,noreferrer"));
+    }
+
+    linkForm.addEventListener("submit",(e)=>{
+      e.preventDefault();
+      const obj = {
+        id: l_id.value || uid(),
+        sectionId: l_section.value,
+        name: l_name.value.trim(),
+        url: l_url.value.trim(),
+        tag: l_tag.value.trim(),
+        notes: l_notes.value.trim()
+      };
+      if(!obj.name || !obj.url) return;
+      const idx = data.links.findIndex(l => l.id === obj.id);
+      if(idx >= 0) data.links[idx] = obj;
+      else data.links.push(obj);
+      saveData();
+      linkModal.close();
+      render();
+    });
+
+    // ---------- Section ops ----------
+    function openAddSection(){
+      sectionModalTitle.textContent = "Add section";
+      s_editing_id.value = "";
+      s_name.value = "";
+      s_id.value = "";
+      sectionModal.showModal();
+      setTimeout(() => s_name.focus(), 30);
+    }
+
+    function openEditSection(id){
+      const sec = data.sections.find(s => s.id === id);
+      if(!sec) return;
+      sectionModalTitle.textContent = "Edit section";
+      s_editing_id.value = sec.id;
+      s_name.value = sec.name;
+      s_id.value = sec.id;
+      sectionModal.showModal();
+      setTimeout(() => s_name.focus(), 30);
+    }
+
+    s_name.addEventListener("input", ()=>{
+      if(s_editing_id.value) { s_id.value = s_editing_id.value; return; }
+      s_id.value = slugify(s_name.value);
+    });
+
+    sectionForm.addEventListener("submit",(e)=>{
+      e.preventDefault();
+      const name = s_name.value.trim();
+      if(!name) return;
+      const editing = s_editing_id.value;
+      if(editing){
+        const sec = data.sections.find(s => s.id === editing);
+        if(sec) sec.name = name;
+      }else{
+        let id = slugify(name);
+        // ensure unique
+        while(data.sections.some(s => s.id === id)) id = id + "-" + uid().slice(0,4);
+        data.sections.push({ id, name });
+      }
+      saveData();
+      sectionModal.close();
+      render();
+    });
+
+    function delSection(id){
+      const sec = data.sections.find(s => s.id === id);
+      if(!sec) return;
+      const linksCount = data.links.filter(l => l.sectionId === id).length;
+      let msg = `Delete section "${sec.name}"?`;
+      if(linksCount) msg += `\n\nIt has ${linksCount} link(s). Click OK to choose what to do next.`;
+      if(!confirm(msg)) return;
+
+      if(linksCount){
+        const choice = prompt(
+          `Type one:\n` +
+          `- DELETE to delete section AND its ${linksCount} link(s)\n` +
+          `- MOVE to move its links to another section\n\n` +
+          `Then press OK.`,
+          "MOVE"
+        );
+        if(!choice) return;
+
+        if(choice.toUpperCase() === "DELETE"){
+          data.links = data.links.filter(l => l.sectionId !== id);
+        }else if(choice.toUpperCase() === "MOVE"){
+          const target = prompt(
+            `Enter target section ID to move links into:\n` +
+            data.sections.filter(s => s.id !== id).map(s => `- ${s.id} (${s.name})`).join("\n"),
+            data.sections.filter(s => s.id !== id)[0]?.id || ""
+          );
+          if(!target || !data.sections.some(s => s.id === target) || target === id){
+            alert("Invalid target section.");
+            return;
+          }
+          data.links.forEach(l => { if(l.sectionId === id) l.sectionId = target; });
+        }else{
+          alert("Cancelled (type DELETE or MOVE).");
+          return;
+        }
+      }
+
+      data.sections = data.sections.filter(s => s.id !== id);
+      saveData(); render();
+    }
+
+    function moveSection(id, dir){
+      const idx = data.sections.findIndex(s => s.id === id);
+      const j = idx + dir;
+      if(idx < 0 || j < 0 || j >= data.sections.length) return;
+      const tmp = data.sections[idx];
+      data.sections[idx] = data.sections[j];
+      data.sections[j] = tmp;
+      saveData(); render();
+    }
+
+    // ---------- Clipboard / Notes ----------
+    function bindAutoSaveTextArea(el, key){
+      let t;
+      el.addEventListener("input", ()=>{
+        clearTimeout(t);
+        t = setTimeout(()=>{
+          data[key] = el.value;
+          saveData();
+        }, 250);
+      });
+    }
+    bindAutoSaveTextArea(clipboardArea, "clipboard");
+    bindAutoSaveTextArea(notesArea, "notes");
+
+    async function copyText(text){
+      try{
+        await navigator.clipboard.writeText(text);
+        setStatus("Copied ✓");
+      }catch{
+        // fallback
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        setStatus("Copied ✓");
+      }
+    }
+
+    document.getElementById("copyClipboardBtn").addEventListener("click", ()=> copyText(clipboardArea.value));
+    document.getElementById("clearClipboardBtn").addEventListener("click", ()=>{
+      clipboardArea.value = "";
+      data.clipboard = "";
+      saveData();
+    });
+
+    document.getElementById("copyNotesBtn").addEventListener("click", ()=> copyText(notesArea.value));
+    document.getElementById("clearNotesBtn").addEventListener("click", ()=>{
+      notesArea.value = "";
+      data.notes = "";
+      saveData();
+    });
+
+    // ---------- Todos ----------
+    function addTodo(){
+      const text = prompt("Todo item:");
+      if(!text) return;
+      data.todos.push({ id: uid(), text: text.trim(), done:false });
+      saveData(); renderTodos();
+    }
+    function resetTodos(){
+      if(!confirm("Reset checklist?")) return;
+      data.todos = [];
+      saveData(); renderTodos();
+    }
+    function toggleTodo(id){
+      const t = data.todos.find(x => x.id === id);
+      if(!t) return;
+      t.done = !t.done;
+      saveData(); renderTodos();
+    }
+    function editTodo(id){
+      const t = data.todos.find(x => x.id === id);
+      if(!t) return;
+      const text = prompt("Edit todo:", t.text);
+      if(text === null) return;
+      t.text = text.trim();
+      saveData(); renderTodos();
+    }
+    function delTodo(id){
+      const t = data.todos.find(x => x.id === id);
+      if(!t) return;
+      if(!confirm(`Delete "${t.text}"?`)) return;
+      data.todos = data.todos.filter(x => x.id !== id);
+      saveData(); renderTodos();
+    }
+
+    document.getElementById("addTodoBtn").addEventListener("click", addTodo);
+    document.getElementById("resetTodoBtn").addEventListener("click", resetTodos);
+
+    todoList.addEventListener("click", (e)=>{
+      const act = e.target.getAttribute("data-act");
+      const id = e.target.getAttribute("data-id");
+      if(!act) return;
+      if(act === "todoEdit") editTodo(id);
+      if(act === "todoDel") delTodo(id);
+    });
+    todoList.addEventListener("change", (e)=>{
+      const act = e.target.getAttribute("data-act");
+      const id = e.target.getAttribute("data-id");
+      if(act === "todoToggle") toggleTodo(id);
+    });
+
+    // ---------- Delegated section/link actions ----------
+    grid.addEventListener("click",(e)=>{
+      const btn = e.target.closest("button");
+      if(!btn) return;
+      const act = btn.getAttribute("data-act");
+      const id = btn.getAttribute("data-id");
+      const sec = btn.getAttribute("data-section");
+      if(!act) return;
+
+      if(act === "addLink") openAddLink(sec);
+      if(act === "openAll") openAll(sec);
+      if(act === "editLink") openEditLink(id);
+      if(act === "delLink") delLink(id);
+      if(act === "linkUp") moveLink(id, -1);
+      if(act === "linkDown") moveLink(id, +1);
+
+      if(act === "editSection") openEditSection(sec);
+      if(act === "delSection") delSection(sec);
+      if(act === "secUp") moveSection(sec, -1);
+      if(act === "secDown") moveSection(sec, +1);
+    });
+
+    // Toolbar buttons
+    document.getElementById("addLinkBtn").addEventListener("click", ()=> openAddLink());
+    document.getElementById("addSectionBtn").addEventListener("click", ()=> openAddSection());
+
+    document.getElementById("resetBtn").addEventListener("click", ()=>{
+      if(!confirm("Reset everything to defaults? This will erase your saved data.")) return;
+      data = defaultData();
+      saveData(); render();
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", async ()=>{
+      const payload = JSON.stringify(data, null, 2);
+      try{
+        await navigator.clipboard.writeText(payload);
+        setStatus("Export copied ✓");
+      }catch{
+        const blob = new Blob([payload], { type:"application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "my-work-hub.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+        setStatus("Export downloaded ✓");
+      }
+    });
+
+    document.getElementById("importBtn").addEventListener("click", ()=>{
+      importText.value = "";
+      importModal.showModal();
+      setTimeout(()=> importText.focus(), 30);
+    });
+
+    document.getElementById("doImportBtn").addEventListener("click",(e)=>{
+      e.preventDefault();
+      try{
+        const parsed = JSON.parse(importText.value);
+        if(!parsed.sections || !parsed.links) throw new Error("Invalid");
+        parsed.clipboard ??= "";
+        parsed.notes ??= "";
+        parsed.todos ??= [];
+        data = parsed;
+        saveData(); render();
+        importModal.close();
+        setStatus("Imported ✓");
+      }catch{
+        alert("Could not import JSON. Expected { sections: [...], links: [...] } (clipboard/notes/todos optional).");
+      }
+    });
+
+    // Keyboard shortcuts
+    window.addEventListener("keydown",(e)=>{
+      if(e.key === "/" && document.activeElement !== search){
+        e.preventDefault(); search.focus();
+      }
+      if(e.key.toLowerCase() === "n" && !e.metaKey && !e.ctrlKey && !e.altKey && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA"){
+        openAddLink();
+      }
+      if(e.key.toLowerCase() === "s" && !e.metaKey && !e.ctrlKey && !e.altKey && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA"){
+        openAddSection();
+      }
+    });
+
+    // Initial
+    render();
+  </script>
+</body>
+</html>
